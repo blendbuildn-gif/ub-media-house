@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login — UB Media House</title>
+  <link rel="icon" type="image/png" href="/assets/images/ub-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/tokens.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/pages.css" />
+  <link rel="stylesheet" href="/assets/css/admin.css" />
+</head>
+<body>
+  <main class="login-wrap">
+    <section class="login-box">
+      <div style="display:flex; align-items:center; gap:0.85rem; margin-bottom:1.5rem;">
+        <img src="/assets/images/ub-logo.png" alt="UB Media House logo" style="width:44px; height:44px; object-fit:contain;" />
+        <div>
+          <h1 class="display-title" style="font-size:1.35rem;">UB Media House</h1>
+          <p style="font-size:var(--text-xs); color:var(--muted); text-transform:uppercase; letter-spacing:0.1em;">Admin Portal</p>
+        </div>
+      </div>
+
+      <form id="loginForm" class="form-grid" novalidate>
+        <div class="field">
+          <label for="email">Admin Email</label>
+          <input id="email" name="email" type="email" required autocomplete="email" placeholder="admin@ubmediahouse.in" />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required autocomplete="current-password" />
+        </div>
+        <div class="form-status" data-login-error role="alert"></div>
+        <button type="submit" class="btn btn--primary" style="width:100%;">Sign In</button>
+      </form>
+
+      <div style="margin-top:1.5rem; font-size:var(--text-xs); color:var(--muted);">
+        <a href="/">&larr; Back to public website</a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/assets/js/admin-login.js"></script>
+</body>
+</html>

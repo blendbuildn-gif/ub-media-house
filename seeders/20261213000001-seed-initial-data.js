@@ -1,0 +1,362 @@
+'use strict';
+
+const bcrypt = require('bcryptjs');
+const { v4: uuidv4 } = require('crypto').randomUUID ? { v4: () => require('crypto').randomUUID() } : {};
+
+module.exports = {
+  async up(queryInterface) {
+    const [existingAdmins] = await queryInterface.sequelize.query(
+      'SELECT COUNT(*)::int AS count FROM admin_users'
+    );
+    if (existingAdmins?.[0]?.count > 0) {
+      return;
+    }
+    const now = new Date();
+    const adminId = uuidv4();
+    const adminEmail = process.env.ADMIN_EMAIL || 'admin@ubmediahouse.in';
+    const adminPass = process.env.ADMIN_PASSWORD || 'ChangeMe!UB2026';
+    const passwordHash = await bcrypt.hash(adminPass, 12);
+
+    await queryInterface.bulkInsert('admin_users', [
+      {
+        id: adminId,
+        name: process.env.ADMIN_NAME || 'UB Media Admin',
+        email: adminEmail,
+        password_hash: passwordHash,
+        role: 'super_admin',
+        is_active: true,
+        created_at: now,
+        updated_at: now,
+      },
+    ]);
+
+    const categories = [
+      { id: uuidv4(), name: 'Event Coverage', slug: 'event-coverage', description: 'On-ground event storytelling, multi-city coverage, and live digital reels.', sort_order: 1, created_at: now, updated_at: now },
+      { id: uuidv4(), name: 'Brand Campaigns', slug: 'brand-campaigns', description: 'Festive campaigns, seasonal launches, and high-recall digital brand activations.', sort_order: 2, created_at: now, updated_at: now },
+      { id: uuidv4(), name: 'Video & BTS Production', slug: 'video-bts-production', description: 'Behind-the-scenes production, automotive shoots, and commercial video production.', sort_order: 3, created_at: now, updated_at: now },
+      { id: uuidv4(), name: 'Social & Content Systems', slug: 'social-content-systems', description: 'End-to-end social media ecosystems, brand identity content, and creator-led reels.', sort_order: 4, created_at: now, updated_at: now },
+    ];
+    await queryInterface.bulkInsert('project_categories', categories);
+
+    const catBySlug = Object.fromEntries(categories.map((c) => [c.slug, c.id]));
+
+    const projects = [
+      {
+        id: uuidv4(),
+        title: 'IMPA 2026 — Jaipur to Delhi On-Ground Coverage',
+        slug: 'impa-event-jaipur-to-delhi',
+        client_name: 'IMPA',
+        category_id: catBySlug['event-coverage'],
+        summary: 'Multi-city on-ground event production, real-time social coverage, and highlight storytelling from Jaipur to Delhi.',
+        description: 'Comprehensive on-ground media production covering the IMPA 2026 summit from Jaipur to Delhi. Our crew captured keynote moments, community energy, backstage interviews, and rapid-turnaround reels designed to keep audiences engaged in real time.',
+        creative_approach: 'Built an agile two-unit shoot-and-edit workflow on location so flagship recaps and vertical reels went live while momentum was at its peak.',
+        services_delivered: JSON.stringify(['Video Production', 'Content Creation & Production', 'Social Media Management']),
+        cover_media_url: '/assets/images/portfolio/impa-event-coverage.jpg',
+        gallery_media: JSON.stringify(['/assets/images/portfolio/impa-event-coverage.jpg']),
+        video_url: null,
+        year: '2026',
+        location: 'Jaipur — Delhi, India',
+        is_featured: true,
+        is_published: true,
+        sort_order: 1,
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        id: uuidv4(),
+        title: 'A Day Behind The Scenes — Studio & Boardroom Production',
+        slug: 'behind-the-scenes-production',
+        client_name: 'UB Media House Production',
+        category_id: catBySlug['video-bts-production'],
+        summary: 'Raw, kinetic behind-the-scenes documentation showcasing gimbal cinematography, client briefings, and set execution.',
+        description: 'An inside look at how UB Media House moves from strategy room alignment to stabilized camera execution on set. Built to showcase production craft and transparency for prospective brand partners.',
+        creative_approach: 'Paired editorial split-frame layouts with candid production footage to highlight both strategic planning and technical camera work.',
+        services_delivered: JSON.stringify(['Video Production', 'Content Creation & Production']),
+        cover_media_url: '/assets/images/portfolio/bts-production-day.jpg',
+        gallery_media: JSON.stringify(['/assets/images/portfolio/bts-production-day.jpg']),
+        video_url: null,
+        year: '2026',
+        location: 'Jaipur, Rajasthan',
+        is_featured: true,
+        is_published: true,
+        sort_order: 2,
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        id: uuidv4(),
+        title: 'The Karchi — Culinary Brand Content & Identity',
+        slug: 'the-karchi-brand-content',
+        client_name: 'The Karchi',
+        category_id: catBySlug['social-content-systems'],
+        summary: 'Visual storytelling and social-first content production crafted for The Karchi.',
+        description: 'Dedicated social media content and brand storytelling series for The Karchi, featured in our official @ub_media_house highlights. Designed to translate hospitality warmth into a distinctive digital presence.',
+        creative_approach: 'Focused on tactile visual framing, consistent grid rhythm, and story-driven short-form formats tailored to local and pan-India audiences.',
+        services_delivered: JSON.stringify(['Content Creation & Production', 'Social Media Management', 'Digital Branding']),
+        cover_media_url: '/assets/images/ig-profile-ref.jpg',
+        gallery_media: JSON.stringify(['/assets/images/ig-profile-ref.jpg']),
+        video_url: null,
+        year: '2025',
+        location: 'Jaipur, Rajasthan',
+        is_featured: true,
+        is_published: true,
+        sort_order: 3,
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        id: uuidv4(),
+        title: 'Mercedes BTS — Automotive Production Reel',
+        slug: 'mercedes-bts-automotive',
+        client_name: 'Mercedes-Benz Showcase',
+        category_id: catBySlug['video-bts-production'],
+        summary: 'High-contrast automotive behind-the-scenes shoot capturing precision, motion, and luxury visual direction.',
+        description: 'Behind-the-scenes automotive production featured in our Merc BTS highlight. Engineered around dynamic camera movement, clean reflections, and fast-paced editorial cuts.',
+        creative_approach: 'Balanced sleek automotive framing with authentic crew-in-action moments to demonstrate production capability.',
+        services_delivered: JSON.stringify(['Video Production', 'Creative Campaigns']),
+        cover_media_url: '/assets/images/portfolio/bts-production-day.jpg',
+        gallery_media: JSON.stringify(['/assets/images/portfolio/bts-production-day.jpg']),
+        video_url: null,
+        year: '2025',
+        location: 'Rajasthan, India',
+        is_featured: true,
+        is_published: true,
+        sort_order: 4,
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        id: uuidv4(),
+        title: 'Garba & Festive Campaigns — Seasonal Cultural Series',
+        slug: 'garba-festive-campaigns',
+        client_name: 'Festive Brand Activations',
+        category_id: catBySlug['brand-campaigns'],
+        summary: 'High-energy festive campaign edits and cultural storytelling built for seasonal audience engagement.',
+        description: 'Seasonal Garba and Festive campaign series combining vibrant cultural energy with sharp digital pacing, featured in our @ub_media_house Festive and Garba Campaign highlights.',
+        creative_approach: 'Created rhythmic edit structures and bold typographic hooks tailored for high shareability during peak festive windows.',
+        services_delivered: JSON.stringify(['Creative Campaigns', 'Video Production', 'Social Media Marketing']),
+        cover_media_url: '/assets/images/portfolio/four-years-hustle.jpg',
+        gallery_media: JSON.stringify(['/assets/images/portfolio/four-years-hustle.jpg']),
+        video_url: null,
+        year: '2025',
+        location: 'Across India',
+        is_featured: false,
+        is_published: true,
+        sort_order: 5,
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        id: uuidv4(),
+        title: 'Client Feedback & Agency Positioning Series',
+        slug: 'client-feedback-positioning-series',
+        client_name: 'UB Media House',
+        category_id: catBySlug['social-content-systems'],
+        summary: 'Direct-to-camera client feedback reels and strategic agency positioning content from @ub_media_house.',
+        description: 'A transparent content series featuring real client voices alongside agency philosophy posts ("5 Reasons to Choose Us" and "4 Years of Hustle").',
+        creative_approach: 'Turned client conversations and internal agency principles into clean, high-retention social narratives.',
+        services_delivered: JSON.stringify(['Brand Strategy', 'Content Creation & Production', 'Social Media Management']),
+        cover_media_url: '/assets/images/portfolio/client-feedback-reel.jpg',
+        gallery_media: JSON.stringify(['/assets/images/portfolio/client-feedback-reel.jpg', '/assets/images/portfolio/five-reasons-agency.jpg']),
+        video_url: null,
+        year: '2026',
+        location: 'Jaipur, Rajasthan',
+        is_featured: false,
+        is_published: true,
+        sort_order: 6,
+        created_at: now,
+        updated_at: now,
+      },
+    ];
+    await queryInterface.bulkInsert('projects', projects);
+
+    const services = [
+      {
+        id: uuidv4(),
+        number_label: '01',
+        title: 'Content Creation & Production',
+        slug: 'content-creation-production',
+        tagline: 'Scroll-stopping visual systems engineered for modern feeds and brand recall.',
+        description: 'We conceptualize, script, shoot, and edit bespoke photo and short-form video content tailored to your brand voice—moving beyond generic templates to build recognizable visual equity.',
+        deliverables: JSON.stringify(['Monthly Content Calendars', 'Short-Form Reels & Editorial Carousels', 'On-Location Brand Shoots', 'Art Direction & Copywriting']),
+        business_benefits: JSON.stringify(['Consistent, high-craft brand presence', 'Stronger audience retention and shareability', 'Cohesive visual language across platforms']),
+        reference_project_slug: 'the-karchi-brand-content',
+        visual_theme: 'editorial',
+        is_published: true,
+        sort_order: 1,
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        id: uuidv4(),
+        number_label: '02',
+        title: 'Social Media Management',
+        slug: 'social-media-management',
+        tagline: 'End-to-end channel stewardship that turns passive followers into active brand communities.',
+        description: 'From content scheduling and grid architecture to community management and trend adaptation, we manage your brand channels with strategic discipline and daily consistency.',
+        deliverables: JSON.stringify(['Channel Strategy & Positioning', 'Publishing & Grid Curation', 'Community & DM Engagement', 'Monthly Performance Reviews']),
+        business_benefits: JSON.stringify(['Zero operational overhead for founders', 'Steady organic brand authority', 'Faster response to cultural moments']),
+        reference_project_slug: 'client-feedback-positioning-series',
+        visual_theme: 'grid',
+        is_published: true,
+        sort_order: 2,
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        id: uuidv4(),
+        number_label: '03',
+        title: 'Performance Marketing',
+        slug: 'performance-marketing',
+        tagline: 'Data-backed paid acquisition built to convert creative attention into measurable pipeline.',
+        description: 'We pair sharp creative testing with disciplined Meta and Google ad architecture—optimizing audience targeting, funnel messaging, and budget allocation for real business growth.',
+        deliverables: JSON.stringify(['Meta & Google Ads Management', 'Creative A/B Testing Frameworks', 'Funnel & Landing Page Alignment', 'Transparent Attribution Reporting']),
+        business_benefits: JSON.stringify(['Lower wasted ad spend', 'Scalable lead and sales generation', 'Clear visibility into campaign ROI']),
+        reference_project_slug: 'garba-festive-campaigns',
+        visual_theme: 'metrics',
+        is_published: true,
+        sort_order: 3,
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        id: uuidv4(),
+        number_label: '04',
+        title: 'Digital Branding',
+        slug: 'digital-branding',
+        tagline: 'Turning ambitious businesses into unmistakable, category-defining brands.',
+        description: 'We define how your brand looks, speaks, and feels across every digital touchpoint—building strategic positioning, visual identity systems, and brand guidelines that scale.',
+        deliverables: JSON.stringify(['Brand Strategy & Positioning', 'Visual Identity Systems', 'Typography & Color Architecture', 'Digital Brand Guidelines']),
+        business_benefits: JSON.stringify(['Instant market differentiation', 'Higher perceived brand value', 'Unified team and agency execution']),
+        reference_project_slug: 'the-karchi-brand-content',
+        visual_theme: 'typography',
+        is_published: true,
+        sort_order: 4,
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        id: uuidv4(),
+        number_label: '05',
+        title: 'Creative Campaigns',
+        slug: 'creative-campaigns',
+        tagline: 'High-impact seasonal, launch, and cultural campaigns designed to own the conversation.',
+        description: 'Whether launching a flagship product, activating a festive window like Garba, or covering a multi-city summit, we architect integrated campaigns that capture attention across India.',
+        deliverables: JSON.stringify(['Campaign Concept & Big Idea', 'Multi-Format Launch Assets', 'Event & On-Ground Activations', 'Cross-Channel Rollout Playbook']),
+        business_benefits: JSON.stringify(['Peak visibility during key business moments', 'Memorable storytelling over discount noise', 'Synchronized creative and paid execution']),
+        reference_project_slug: 'impa-event-jaipur-to-delhi',
+        visual_theme: 'campaign',
+        is_published: true,
+        sort_order: 5,
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        id: uuidv4(),
+        number_label: '06',
+        title: 'Video Production',
+        slug: 'video-production',
+        tagline: 'Cinematic commercial, automotive, and behind-the-scenes production built for impact.',
+        description: 'From pre-production storyboarding to stabilized gimbal shoots, lighting, sound design, and color-graded post-production, our crew delivers film-grade assets for brands nationwide.',
+        deliverables: JSON.stringify(['Commercial & Brand Films', 'Automotive & Product Shoots', 'Event & BTS Coverage', 'Color Grading & Post-Production']),
+        business_benefits: JSON.stringify(['Elevated production value that commands trust', 'Versatile cuts for web, ads, and reels', 'Agile crew ready to travel across India']),
+        reference_project_slug: 'behind-the-scenes-production',
+        visual_theme: 'cinema',
+        is_published: true,
+        sort_order: 6,
+        created_at: now,
+        updated_at: now,
+      },
+    ];
+    await queryInterface.bulkInsert('services', services);
+
+    const settings = [
+      {
+        id: uuidv4(),
+        key: 'brand_identity',
+        value: JSON.stringify({
+          brandName: 'UB Media House',
+          tagline: 'Turning Businesses into Brands.',
+          logoUrl: '/assets/images/ub-logo.png',
+          location: 'Jaipur, Rajasthan, India',
+          serviceArea: 'Working Across India',
+        }),
+        group_name: 'brand',
+        updated_by: adminId,
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        id: uuidv4(),
+        key: 'contact_info',
+        value: JSON.stringify({
+          email: 'hello@ubmediahouse.in',
+          phone: '+91 98290 00000',
+          whatsappNumber: '919829000000',
+          whatsappMessage: 'Hi UB Media House, I would like to discuss a brand project.',
+          instagramHandle: '@ub_media_house',
+          instagramUrl: 'https://www.instagram.com/ub_media_house/',
+          address: 'Jaipur, Rajasthan, India',
+          serviceArea: 'Working Across India',
+        }),
+        group_name: 'contact',
+        updated_by: adminId,
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        id: uuidv4(),
+        key: 'seo_defaults',
+        value: JSON.stringify({
+          siteTitle: 'UB Media House — Creative Digital Agency | Turning Businesses into Brands',
+          metaDescription: 'UB Media House is a Jaipur-based creative digital & performance marketing agency working across India. Content creation, video production, digital branding & growth.',
+          ogImage: '/assets/images/ub-logo.png',
+        }),
+        group_name: 'seo',
+        updated_by: adminId,
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        id: uuidv4(),
+        key: 'homepage_content',
+        value: JSON.stringify({
+          heroHeadline: "WE DON'T JUST CREATE CONTENT.\nWE BUILD BRANDS THAT MOVE.",
+          heroSubtext: 'We turn ambitious businesses into recognizable brands through strategic creativity, powerful content and performance-driven marketing.',
+          brandStatement: 'Strategy. Creativity. Execution. Growth.',
+          verifiedStats: [
+            { label: 'Years of Hustle', value: '4+' },
+            { label: 'Published Instagram Works', value: '64+' },
+            { label: 'Service Footprint', value: 'Pan-India' },
+          ],
+        }),
+        group_name: 'homepage',
+        updated_by: adminId,
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        id: uuidv4(),
+        key: 'team_members',
+        value: JSON.stringify([
+          { name: 'Founding Creative Direction', role: 'Strategy & Brand Leadership', bio: 'Leading creative direction, brand positioning, and pan-India client partnerships from Jaipur.' },
+          { name: 'Production & Cinematography Unit', role: 'Video, Gimbal & On-Ground Coverage', bio: 'Executing commercial shoots, automotive BTS, and multi-city event coverage across India.' },
+          { name: 'Performance & Social Growth Unit', role: 'Paid Media & Channel Management', bio: 'Turning creative assets into measurable audience growth and conversion pipelines.' },
+        ]),
+        group_name: 'about',
+        updated_by: adminId,
+        created_at: now,
+        updated_at: now,
+      },
+    ];
+    await queryInterface.bulkInsert('site_settings', settings);
+  },
+
+  async down(queryInterface) {
+    await queryInterface.bulkDelete('site_settings', null, {});
+    await queryInterface.bulkDelete('services', null, {});
+    await queryInterface.bulkDelete('projects', null, {});
+    await queryInterface.bulkDelete('project_categories', null, {});
+    await queryInterface.bulkDelete('admin_users', null, {});
+  },
+};

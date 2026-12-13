@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — UB Media House</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="/assets/images/ub-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/tokens.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/pages.css" />
+  <link rel="stylesheet" href="/assets/css/admin.css" />
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <div>
+        <a href="/" class="brand-mark">
+          <img src="/assets/images/ub-logo.png" alt="UB Media House logo" class="brand-mark__img" />
+          <span class="brand-mark__text">
+            <span class="brand-mark__name">UB Media House</span>
+            <span class="brand-mark__sub">CMS &amp; Operations</span>
+          </span>
+        </a>
+
+        <nav class="admin-nav" aria-label="Admin Navigation">
+          <button type="button" class="admin-nav__btn is-active" data-panel="overview">Overview</button>
+          <button type="button" class="admin-nav__btn" data-panel="projects">Portfolio</button>
+          <button type="button" class="admin-nav__btn" data-panel="services">Services</button>
+          <button type="button" class="admin-nav__btn" data-panel="inquiries">Inquiries</button>
+          <button type="button" class="admin-nav__btn" data-panel="testimonials">Testimonials</button>
+          <button type="button" class="admin-nav__btn" data-panel="settings">Settings</button>
+        </nav>
+      </div>
+
+      <div style="padding-top:1.5rem; border-top:1px solid var(--border-dark);">
+        <div style="font-size:var(--text-xs); color:var(--muted-light); margin-bottom:0.75rem;" data-admin-user>Checking session...</div>
+        <button type="button" class="btn btn--outline-light" style="width:100%;" data-logout-btn>Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <h1 class="display-title h3">UB Media House Control Center</h1>
+        <a href="/" class="btn btn--outline" target="_blank" rel="noopener">View Live Site</a>
+      </div>
+
+      <div class="form-status" data-admin-banner role="status" aria-live="polite" style="margin-bottom:1.5rem;"></div>
+
+      <!-- OVERVIEW PANEL -->
+      <section id="panel-overview" class="admin-panel is-active">
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-card__num" data-kpi="totalInquiries">0</div><div class="kpi-card__label">Total Inquiries</div></div>
+          <div class="kpi-card"><div class="kpi-card__num" data-kpi="newInquiries">0</div><div class="kpi-card__label">New Inquiries</div></div>
+          <div class="kpi-card"><div class="kpi-card__num" data-kpi="totalProjects">0</div><div class="kpi-card__label">Portfolio Projects</div></div>
+          <div class="kpi-card"><div class="kpi-card__num" data-kpi="publishedProjects">0</div><div class="kpi-card__label">Published Projects</div></div>
+          <div class="kpi-card"><div class="kpi-card__num" data-kpi="totalServices">0</div><div class="kpi-card__label">Services</div></div>
+          <div class="kpi-card"><div class="kpi-card__num" data-kpi="totalTestimonials">0</div><div class="kpi-card__label">Testimonials</div></div>
+        </div>
+        <div class="admin-card">
+          <h2 class="display-title" style="font-size:1.15rem;">Operations Summary</h2>
+          <p style="margin-top:0.5rem; color:var(--muted);">Use the left navigation to publish or edit portfolio case studies, upload images and videos, manage services, triage incoming client inquiries, curate verified testimonials, and update site-wide contact &amp; SEO settings.</p>
+        </div>
+      </section>
+
+      <!-- PORTFOLIO PANEL -->
+      <section id="panel-projects" class="admin-panel">
+        <div class="admin-card">
+          <h2 class="display-title" style="font-size:1.15rem; margin-bottom:1rem;">Add / Edit Portfolio Project</h2>
+          <form id="projectForm" class="form-grid">
+            <input type="hidden" name="projectId" />
+            <div class="form-grid form-grid--2">
+              <div class="field"><label for="projTitle">Title *</label><input id="projTitle" name="title" required /></div>
+              <div class="field"><label for="projSlug">Slug *</label><input id="projSlug" name="slug" required placeholder="e.g. impa-event-2026" /></div>
+            </div>
+            <div class="form-grid form-grid--2">
+              <div class="field"><label for="projClient">Client Name *</label><input id="projClient" name="clientName" required /></div>
+              <div class="field"><label for="projCategoryId">Category *</label><select id="projCategoryId" name="categoryId" required></select></div>
+            </div>
+            <div class="field"><label for="projSummary">Short Summary *</label><input id="projSummary" name="summary" required /></div>
+            <div class="field"><label for="projDesc">Full Description *</label><textarea id="projDesc" name="description" rows="3" required></textarea></div>
+            <div class="field"><label for="projApproach">Creative Approach</label><textarea id="projApproach" name="creativeApproach" rows="2"></textarea></div>
+            <div class="form-grid form-grid--2">
+              <div class="field"><label for="projServices">Services Delivered (comma-separated)</label><input id="projServices" name="servicesDelivered" placeholder="Video Production, Social Media" /></div>
+              <div class="field"><label for="projLocation">Location</label><input id="projLocation" name="location" placeholder="Jaipur, Rajasthan" /></div>
+            </div>
+            <div class="form-grid form-grid--2">
+              <div class="field">
+                <label for="projCoverUrl">Cover Media URL *</label>
+                <input id="projCoverUrl" name="coverMediaUrl" required placeholder="/assets/images/portfolio/impa-event-coverage.jpg" />
+              </div>
+              <div class="field">
+                <label for="mediaUploadInput">Or Upload Image / Video</label>
+                <input id="mediaUploadInput" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" />
+              </div>
+            </div>
+            <div class="form-grid form-grid--2">
+              <div class="field"><label for="projVideoUrl">Video URL (optional)</label><input id="projVideoUrl" name="videoUrl" placeholder="/uploads/..." /></div>
+              <div class="field"><label for="projYear">Year</label><input id="projYear" name="year" value="2026" /></div>
+            </div>
+            <div style="display:flex; gap:1.5rem; align-items:center;">
+              <label><input type="checkbox" name="isFeatured" /> Featured on Home</label>
+              <label><input type="checkbox" name="isPublished" checked /> Published</label>
+            </div>
+            <div><button type="submit" class="btn btn--primary">Save Project</button></div>
+          </form>
+        </div>
+
+        <div class="admin-card admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Project</th><th>Category</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody data-projects-tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SERVICES PANEL -->
+      <section id="panel-services" class="admin-panel">
+        <div class="admin-card">
+          <h2 class="display-title" style="font-size:1.15rem; margin-bottom:1rem;">Add / Edit Service</h2>
+          <form id="serviceForm" class="form-grid">
+            <input type="hidden" name="serviceId" />
+            <div class="form-grid form-grid--2">
+              <div class="field"><label for="svcNum">Number Label *</label><input id="svcNum" name="numberLabel" required placeholder="07" /></div>
+              <div class="field"><label for="svcTitle">Title *</label><input id="svcTitle" name="title" required /></div>
+            </div>
+            <div class="form-grid form-grid--2">
+              <div class="field"><label for="svcSlug">Slug *</label><input id="svcSlug" name="slug" required /></div>
+              <div class="field"><label for="svcTagline">Tagline *</label><input id="svcTagline" name="tagline" required /></div>
+            </div>
+            <div class="field"><label for="svcDesc">Description *</label><textarea id="svcDesc" name="description" rows="3" required></textarea></div>
+            <div class="form-grid form-grid--2">
+              <div class="field"><label for="svcDeliv">Deliverables (comma-separated)</label><input id="svcDeliv" name="deliverables" /></div>
+              <div class="field"><label for="svcBenefits">Business Benefits (comma-separated)</label><input id="svcBenefits" name="businessBenefits" /></div>
+            </div>
+            <div><button type="submit" class="btn btn--primary">Save Service</button></div>
+          </form>
+        </div>
+
+        <div class="admin-card admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>#</th><th>Service</th><th>Actions</th></tr></thead>
+            <tbody data-services-tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- INQUIRIES PANEL -->
+      <section id="panel-inquiries" class="admin-panel">
+        <div class="admin-card" style="display:flex; flex-wrap:wrap; gap:1rem; align-items:center;">
+          <input id="inqSearchInput" type="search" placeholder="Search name, business, email..." style="padding:0.7rem 1rem; border:1px solid var(--border-light); min-width:240px;" />
+          <select id="inqFilterStatus" style="padding:0.7rem 1rem; border:1px solid var(--border-light);">
+            <option value="all">All Statuses</option>
+            <option value="new">New</option>
+            <option value="in_review">In Review</option>
+            <option value="contacted">Contacted</option>
+            <option value="proposal_sent">Proposal Sent</option>
+            <option value="closed">Closed</option>
+          </select>
+        </div>
+        <div class="admin-card admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Contact</th><th>Reach</th><th>Brief</th><th>Status</th><th>Internal Notes</th></tr></thead>
+            <tbody data-inquiries-tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TESTIMONIALS PANEL -->
+      <section id="panel-testimonials" class="admin-panel">
+        <div class="admin-card">
+          <h2 class="display-title" style="font-size:1.15rem; margin-bottom:1rem;">Add Verified Client Testimonial</h2>
+          <form id="testimonialForm" class="form-grid">
+            <div class="form-grid form-grid--2">
+              <div class="field"><label for="testName">Client Name *</label><input id="testName" name="clientName" required /></div>
+              <div class="field"><label for="testRole">Role</label><input id="testRole" name="clientRole" placeholder="Founder" /></div>
+            </div>
+            <div class="field"><label for="testCompany">Company / Brand *</label><input id="testCompany" name="companyName" required /></div>
+            <div class="field"><label for="testQuote">Client Quote *</label><textarea id="testQuote" name="quote" rows="3" required></textarea></div>
+            <div><button type="submit" class="btn btn--primary">Add Testimonial</button></div>
+          </form>
+        </div>
+        <div class="admin-card admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Client</th><th>Quote</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody data-testimonials-tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SETTINGS PANEL -->
+      <section id="panel-settings" class="admin-panel">
+        <div class="admin-card">
+          <h2 class="display-title" style="font-size:1.15rem; margin-bottom:1rem;">Website, Contact &amp; SEO Settings</h2>
+          <form id="settingsForm" class="form-grid">
+            <div class="form-grid form-grid--2">
+              <div class="field"><label for="setBrandLogo">Logo URL</label><input id="setBrandLogo" name="setBrandLogo" /></div>
+              <div class="field"><label for="setContactEmail">Contact Email</label><input id="setContactEmail" name="setContactEmail" /></div>
+            </div>
+            <div class="form-grid form-grid--2">
+              <div class="field"><label for="setContactPhone">Phone</label><input id="setContactPhone" name="setContactPhone" /></div>
+              <div class="field"><label for="setWhatsapp">WhatsApp Number (digits only)</label><input id="setWhatsapp" name="setWhatsapp" /></div>
+            </div>
+            <div class="form-grid form-grid--2">
+              <div class="field"><label for="setInstagramUrl">Instagram URL</label><input id="setInstagramUrl" name="setInstagramUrl" /></div>
+              <div class="field"><label for="setAddress">Location / Address</label><input id="setAddress" name="setAddress" /></div>
+            </div>
+            <div class="field"><label for="setSeoTitle">Default SEO Title</label><input id="setSeoTitle" name="setSeoTitle" /></div>
+            <div class="field"><label for="setSeoDesc">Default Meta Description</label><textarea id="setSeoDesc" name="setSeoDesc" rows="2"></textarea></div>
+            <div class="field"><label for="setHeroHeadline">Homepage Hero Headline</label><textarea id="setHeroHeadline" name="setHeroHeadline" rows="2"></textarea></div>
+            <div class="field"><label for="setBrandStatement">Animated Brand Statement</label><input id="setBrandStatement" name="setBrandStatement" /></div>
+            <div><button type="submit" class="btn btn--primary">Save All Settings</button></div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/assets/js/admin.js"></script>
+</body>
+</html>
